@@ -49,6 +49,17 @@
 ```bash
 python main.py
 ```
+## MCP配置
+{
+    "mcpServers": {
+      "mcp-aivideo-generator": {
+      "disabled": false,
+      "timeout": 60,
+      "type": "sse",
+      "url": "http://127.0.0.1:8000/sse"
+    }
+    }
+}
 
 ### 2. Web界面
 ```bash

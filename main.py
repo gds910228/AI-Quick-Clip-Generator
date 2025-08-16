@@ -169,4 +169,4 @@ def get_video_history() -> dict:
 
 if __name__ == "__main__":
     # Start the server
-    mcp.run()
+    mcp.run(transport="sse")
