@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赛博朋克视频生成状态</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            color: #00ffff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            border: 2px solid #00ffff;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            max-width: 600px;
+            width: 90%;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 20px #00ffff;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 20px #00ffff; }
+            to { text-shadow: 0 0 30px #00ffff, 0 0 40px #00ffff; }
+        }
+
+        .status {
+            font-size: 1.2rem;
+            margin: 2rem 0;
+            padding: 1rem;
+            background: rgba(0, 255, 255, 0.1);
+            border-radius: 10px;
+            border: 1px solid #00ffff;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(0, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #00ffff;
+            animation: spin 1s ease-in-out infinite;
+            margin: 1rem 0;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .prompt {
+            font-style: italic;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border-left: 4px solid #00ffff;
+        }
+
+        .task-info {
+            font-size: 0.9rem;
+            color: #888;
+            margin-top: 1rem;
+        }
+
+        .refresh-btn {
+            background: linear-gradient(45deg, #00ffff, #0080ff);
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.4);
+        }
+
+        .video-container {
+            margin-top: 2rem;
+            display: none;
+        }
+
+        video {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 10px;
+            border: 2px solid #00ffff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .neon-text {
+            animation: neon 1.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes neon {
+            from {
+                text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff, 0 0 30px #00ffff;
+            }
+            to {
+                text-shadow: 0 0 5px #00ffff, 0 0 10px #00ffff, 0 0 15px #00ffff;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-video"></i> 赛博朋克视频生成</h1>
+        
+        <div class="status" id="status">
+            <div class="neon-text">✅ 生成完成！</div>
+            <div>状态: SUCCESS</div>
+        </div>
+
+        <div class="prompt">
+            <strong>生成提示:</strong><br>
+            "霓虹闪烁的赛博朋克城市，悬浮车辆穿梭于全息广告之间，镜头聚焦于一个戴机械面具的神秘人转身消失在小巷尽头。"
+        </div>
+
+        <div class="task-info">
+            <strong>任务ID:</strong> 84881754533235306-8427677185486821512<br>
+            <strong>模型:</strong> cogvideox-3<br>
+            <strong>风格:</strong> 电影级 (Cinematic)
+        </div>
+
+        <button class="refresh-btn" onclick="checkStatus()">
+            <i class="fas fa-sync-alt"></i> 检查状态
+        </button>
+
+        <div class="video-container" id="videoContainer" style="display: block;">
+            <h3 style="color: #00ffff; margin-bottom: 1rem;">🎬 您的赛博朋克视频</h3>
+            <video id="generatedVideo" controls style="width: 100%; max-width: 500px;">
+                <source src="https://aigc-files.bigmodel.cn/api/cogvideo/d2c52682-7a89-11f0-9cdb-a6e29f4f805c_0.mp4" type="video/mp4">
+                您的浏览器不支持视频播放。
+            </video>
+            <div style="margin-top: 1rem;">
+                <a href="https://aigc-files.bigmodel.cn/api/cogvideo/d2c52682-7a89-11f0-9cdb-a6e29f4f805c_0.mp4" 
+                   target="_blank" 
+                   style="color: #00ffff; text-decoration: none; padding: 8px 16px; border: 1px solid #00ffff; border-radius: 5px; display: inline-block; margin: 5px;">
+                    <i class="fas fa-download"></i> 下载视频
+                </a>
+                <a href="https://aigc-files.bigmodel.cn/api/cogvideo/d2c52682-7a89-11f0-9cdb-a6e29f4f805c_cover_0.jpeg" 
+                   target="_blank" 
+                   style="color: #00ffff; text-decoration: none; padding: 8px 16px; border: 1px solid #00ffff; border-radius: 5px; display: inline-block; margin: 5px;">
+                    <i class="fas fa-image"></i> 查看封面
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const taskId = '84881754533235306-8427677185486821512';
+        
+        function checkStatus() {
+            // 这里应该调用MCP工具来检查状态
+            // 由于这是静态页面，我们模拟状态检查
+            document.getElementById('status').innerHTML = `
+                <div class="loading"></div>
+                <div class="neon-text">检查中...</div>
+                <div>正在查询最新状态...</div>
+            `;
+            
+            // 模拟延迟
+            setTimeout(() => {
+                // 实际应用中，这里会是真实的API调用结果
+                document.getElementById('status').innerHTML = `
+                    <div class="neon-text">仍在处理中</div>
+                    <div>状态: PROCESSING</div>
+                    <div style="margin-top: 10px; font-size: 0.9rem;">
+                        视频生成通常需要2-5分钟，请耐心等待...
+                    </div>
+                `;
+            }, 1000);
+        }
+
+        // 自动检查状态（每30秒）
+        setInterval(() => {
+            console.log('自动检查状态...');
+            // 在实际应用中，这里会调用真实的API
+        }, 30000);
+
+        // 添加一些视觉效果
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.querySelector('.container');
+            container.style.animation = 'fadeIn 1s ease-in';
+        });
+
+        // 添加fadeIn动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
